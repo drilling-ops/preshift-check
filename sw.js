@@ -1,6 +1,6 @@
 /* Pre-Shift Check – offline cache.
    Ganti VERSION setiap kali index.html diperbarui, supaya HP crew mengambil versi baru. */
-const VERSION = 'psc-2026-12-10a';
+const VERSION = 'psc-2026-12-10b';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './card-bg.jpg', './alamtri-logo.png'];
 
 self.addEventListener('install', e => {
