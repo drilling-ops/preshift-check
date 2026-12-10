@@ -168,6 +168,28 @@ body[data-wx=night] .chip{background:rgba(255,255,255,.08);color:#C8D0E0;border-
 body[data-wx=night] .chip.act{background:#E8D9A0;color:#1E2A44;border-color:#E8D9A0}body[data-wx=night] .chip.act i{background:#1E2A44;color:#E8D9A0}
 body[data-wx=night] .chip.done i{background:var(--ok);color:#fff}body[data-wx=night] .chip.err i{background:var(--bad);color:#fff}body[data-wx=night] .chip.wrn i{background:var(--warn);color:#fff}
 
+body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:linear-gradient(160deg,#E6DED0,#FFFFFF 70%)}body[data-wx=haze] .wx{background:#E6DED0;color:#5E4B2E}body[data-wx=haze] .wxtip{border-color:#A86A00}
+.seg[data-k=wx]{flex-wrap:wrap}.seg[data-k=wx] button{flex:1 1 30%;min-width:96px;border-top:1px solid var(--line);margin-top:-1px}
+/* HOLD: stop karena cuaca / isu sosial / kabut asap — keputusan lanjut oleh Safety Officer & PJO */
+.ghost.hold{color:var(--bad);border-color:var(--bad)}
+.ghost.hold.on{background:var(--bad);color:#fff}
+.holdbox{margin:0 0 14px;border:1px solid var(--bad);border-radius:6px;background:var(--badbg)}
+.holdbox>summary{padding:12px 14px;font:700 15px var(--fd);color:var(--bad);letter-spacing:.02em;list-style:none}
+.holdbox>summary::-webkit-details-marker{display:none}
+.holdbox>summary::after{content:" ▾";font-weight:400}
+.holdbox[open]>summary::after{content:" ▴"}
+.holdbox .hbd{padding:0 14px 14px}
+.holdbox.active{border-width:2px}
+.holdbox .hnow{background:#fff;border-left:3px solid var(--bad);padding:10px 12px;border-radius:4px;font-size:13px;margin-bottom:10px}
+.holdbox .hnow b{color:var(--bad)}
+.holdbox .hhist{font-size:12px;color:var(--muted);margin:0 0 10px;padding-left:18px}
+.holdbox label{color:#7a2a22}
+.seg[data-k=hCat] button.on,.seg[data-k=hRole] button.on{background:var(--bad);color:#fff}
+.btn.stop{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#fff}
+#hSig{height:120px}
+.pill.hold{--c:#fff;background:var(--bad);color:#fff}
+
 /* tombol */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--fg);font:600 14px var(--fb);text-align:center}
 .btn:active{background:var(--sunk)}
@@ -210,7 +232,7 @@ body[data-wx=night] .chip.done i{background:var(--ok);color:#fff}body[data-wx=ni
 </head>
 <body>
 <header class="app">
-  <div class="r1"><h1>Pre-Shift Check</h1><button id="bDemo" class="ghost" type="button">Sample</button></div>
+  <div class="r1"><h1>Pre-Shift Check</h1><button id="bHoldTop" class="ghost hold" type="button">⛔ Hold</button><button id="bDemo" class="ghost" type="button">Sample</button></div>
   <div class="r2"><div id="sub">Coring · fill before the first run</div><div class="pill" id="pill">—</div></div>
   <div class="wx" id="wx"></div>
   <nav class="steps" id="steps" aria-label="Steps"></nav>
@@ -333,6 +355,32 @@ body[data-wx=night] .chip.done i{background:var(--ok);color:#fff}body[data-wx=ni
 <section id="apprSec">
   <h2>Approval Start Drilling</h2><p class="lead">Contractor confirms the checklist first, then the Rig Geologist approves.</p>
   <div class="bd">
+    <details class="holdbox" id="holdBox">
+      <summary id="holdSum">⛔ Hold — stop drilling (weather, social issue, smoke haze)</summary>
+      <div class="hbd">
+        <div class="hnow" id="hNow" style="display:none"></div>
+        <ul class="hhist" id="hHist"></ul>
+        <div id="hForm">
+          <p class="hint" style="margin:0 0 10px">Use when drilling cannot start or must stop for a reason outside the checklist. The equipment &amp; mud pages are not required. Whether &amp; when to resume is assessed by the <b>Safety Officer</b> and <b>PJO</b> (contractor operations manager).</p>
+          <div class="row one"><div><label>Reason category</label><div class="seg" data-k="hCat"></div></div></div>
+          <div class="row one"><div><label>Detail</label><select id="hDet"><option value="">— select category first —</option></select></div></div>
+          <div class="row one"><div><label>Situation on site (Bahasa Indonesia boleh)</label><textarea id="hReason" rows="2" placeholder="mis. petir &lt; 5 km, crew sudah turun dari mast"></textarea></div></div>
+          <div class="row"><div><label>Safety Officer</label><input id="hSO" placeholder="Name (if known)"></div><div><label>PJO (contractor)</label><input id="hPJO" placeholder="Name (if known)"></div></div>
+          <div class="ph" style="border-top:0;padding-top:0"><div class="thumb" id="thH">PHOTO</div>
+            <div><b>Site condition photo</b> <span class="hint">(optional)</span><div class="spec">Sky / road / blockade / haze — what stops the work</div><div class="meta" id="mtH"></div>
+            <label class="btn sm" style="margin-bottom:0">Take Photo<input type="file" accept="image/*" capture="environment" id="fH" style="display:none"></label></div></div>
+          <div class="row one" style="margin-top:10px"><div><label>Declared by</label><div class="seg" data-k="hRole"></div></div></div>
+          <div class="row one" style="margin-bottom:8px"><div><label>Name (auto from Shift ID)</label><input id="hName" class="ro" readonly tabindex="-1"></div></div>
+          <canvas id="hSig" class="sig sm"></canvas>
+          <div class="btns"><button class="btn" id="bHSigClr" type="button">Clear</button><button class="btn stop" id="bHold" type="button">Declare HOLD</button></div>
+        </div>
+        <div id="hResume" style="display:none">
+          <div class="row one"><div><label>Resume note (who cleared it)</label><input id="hResNote" placeholder="mis. cleared by Safety Officer &amp; PJO, petir sudah reda 30 menit"></div></div>
+          <div class="btns"><button class="btn go" id="bResume" type="button">Hold lifted — resume</button></div>
+          <p class="hint" style="margin-top:6px">Resume only after the Safety Officer &amp; PJO clear it. Then update the actual weather &amp; complete the checklist — changed data needs new signatures.</p>
+        </div>
+      </div>
+    </details>
     <div class="sub sg" style="margin-top:4px;border-top:0;padding-top:0"><span class="stepn" id="cStep">1</span>Checked by contractor</div>
     <div class="row one"><div><label>Signed by</label><div class="seg" data-k="cRole"></div></div></div>
     <div class="row one" style="margin-bottom:8px"><div><label id="cNameLbl">Name (auto from Shift ID)</label><input id="cName" class="ro" readonly tabindex="-1"></div></div>
@@ -462,8 +510,15 @@ var FAIL={'Damaged':1,'Not Available':1};
 var WARN={'Replace Soon':1,'Needs Repair':1,'Needs Replacement':1};
 var REM={'Damaged':1,'Not Available':1};
 
-var SEGS={ov:['Approve with exception'],cRole:['Driller','SPV Drilling'],wx:['Clear','Cloudy','Rain','Thunderstorm'],shift:['Day','Night'],kondisi:['Normal','Waterloss','Caving','Collapse'],p2h:['Yes','No']};
-var NEG={'Collapse':1,'No':1},WRN={'Waterloss':1,'Caving':1,'Thunderstorm':1};
+var SEGS={ov:['Approve with exception'],cRole:['Driller','SPV Drilling'],wx:['Clear','Cloudy','Rain','Thunderstorm','Haze'],shift:['Day','Night'],kondisi:['Normal','Waterloss','Caving','Collapse'],p2h:['Yes','No'],
+  hCat:['Weather','Social issue','Smoke haze'],hRole:['Rig Geologist','SPV Drilling']};
+var NEG={'Collapse':1,'No':1,'Thunderstorm':1},WRN={'Waterloss':1,'Caving':1,'Haze':1};
+// HOLD — drilling tidak boleh mulai / dihentikan karena hal di luar checklist. Lanjut kerja = keputusan Safety Officer & PJO.
+var HOLD_DET={
+ 'Weather':['Thunderstorm / lightning','Heavy rain','Flooding on pad / access','Access road impassable','Strong wind','Other weather'],
+ 'Social issue':['Community blockade / protest','Land / compensation dispute','Security threat','Access refused by landowner','Other social issue'],
+ 'Smoke haze':['Hazardous smoke haze (air quality)','Low visibility from haze','Forest / land fire nearby','Other haze issue']};
+var HOLD_TAG={'Weather':'WEATHER','Social issue':'SOCIAL ISSUE','Smoke haze':'SMOKE HAZE'};
 // Foto bukti: hanya 2 — viskositas mud & overview rig (bukti inspeksi dilakukan di lokasi)
 var PH={
  1:{t:'VISCOSITY (MARSH FUNNEL + TIMER)',s:'Funnel and timer in ONE frame, seconds readable'},
@@ -478,7 +533,7 @@ var FIELDS=['rig','tgl','depth','block','drillsite','jenis','ukuran','fase','dri
 EQ.forEach(function(e){FIELDS.push('eq_'+e.id,'eq_'+e.id+'Rem');});
 var KEEP=['rig','block','drillsite','jenis','ukuran','fase','bitTipe','bitTipeLain','bitSeri','bitSeriLain','ibc','ibcLain','formasi'];
 var TGT=['tVisMin','tVisMax'];
-var seg={},photos={},demo=false,appr=null,apprC=null;
+var seg={},photos={},demo=false,appr=null,apprC=null,holds=[];
 
 // ---------- build: people selects ----------
 Array.prototype.forEach.call(document.querySelectorAll('select[data-people]'),function(sel){
@@ -653,7 +708,7 @@ function applyTargets(){
 }
 
 // ---------- cuaca (prakiraan Open-Meteo, gratis tanpa key; butuh sinyal, disimpan di HP) ----------
-var WXE={Clear:'☀️',Cloudy:'☁️',Rain:'🌧️',Thunderstorm:'⛈️'};
+var WXE={Clear:'☀️',Cloudy:'☁️',Rain:'🌧️',Thunderstorm:'⛈️',Haze:'🌫️'};
 var WX=LS.get('psc_wx',null),WX_DEF={lat:-0.31,lon:114.76};   // cadangan: area proyek
 var WXL={sunny:'Sunny',night:'Clear night',cloudy:'Cloudy',fog:'Fog',rain:'Rain',storm:'Thunderstorm'};
 var WXT={sunny:'☀️ Hot — water & shade for crew. Keep the mud tank covered (evaporation raises viscosity).',
@@ -661,7 +716,8 @@ var WXT={sunny:'☀️ Hot — water & shade for crew. Keep the mud tank covered
   cloudy:'☁️ Cloudy — watch for afternoon showers; keep core tray covers ready.',
   fog:'🌫️ Fog — low visibility on access roads; lights on when moving equipment.',
   rain:'🌧️ Rain — check drill pad drainage & sump. Cover core trays; keep core out of the rain.',
-  storm:'⚡ Thunderstorm — follow the site lightning procedure (stop work, clear the mast) before drilling.'};
+  storm:'⚡ Thunderstorm — drilling may NOT start. Declare a Hold; Safety Officer & PJO decide when work resumes.',
+  haze:'🌫️ Smoke haze — check visibility & air quality, masks for crew. If hazardous, declare a Hold (Safety Officer & PJO assess).'};
 var CLOUD='<path d="M14 34h21a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0 0 13z" fill="#fff" stroke="#8A97A6" stroke-width="2"/>';
 var WXI={sunny:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9" fill="#F5B301"/><g stroke="#F5B301" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2"/></g></svg>',
   night:'<svg viewBox="0 0 48 48"><path d="M30 8a16 16 0 1 0 10 26A13 13 0 0 1 30 8z" fill="#E8D9A0"/><circle cx="12" cy="12" r="1.5" fill="#E8D9A0"/><circle cx="40" cy="16" r="1.2" fill="#E8D9A0"/></svg>',
@@ -697,7 +753,7 @@ function wxShift(){   // ringkasan prakiraan untuk jam shift ini (Day 06–18, N
 }
 function paintWx(){
   var f=wxShift(),el=$('wx'),night=seg.shift==='Night';
-  var act={Clear:night?'night':'sunny',Cloudy:'cloudy',Rain:'rain',Thunderstorm:'storm'}[seg.wx];
+  var act={Clear:night?'night':'sunny',Cloudy:'cloudy',Rain:'rain',Thunderstorm:'storm',Haze:'haze'}[seg.wx];
   var theme=act||(f?f.cat:'');
   document.body.setAttribute('data-wx',theme);
   if(f){
@@ -784,7 +840,9 @@ function build(){
     var ago=dayAgo(tglS);if(ago>1||ago<0)fail('Date '+tgl+' is not today ('+fmtD(now)+') — correct the Date field');}
   else miss('Date');
   var shift=req(seg.shift,'Shift');
-  if(!seg.wx)miss('Weather at shift start');else if(seg.wx==='Thunderstorm')warn('Thunderstorm at shift start — follow site lightning procedure before drilling');
+  if(!seg.wx)miss('Weather at shift start');
+  else if(seg.wx==='Thunderstorm')iss.push({c:'fail',s:0,noOv:1,t:'Thunderstorm at shift start — drilling may not start (Safety Officer & PJO decide when to resume)'});
+  else if(seg.wx==='Haze')warn('Smoke haze at shift start — check visibility & air quality; declare Hold if hazardous');
   var fc=wxShift();
   cur=1;   // field drillhole ada di halaman Drillhole
   var blok=req(v('block'),'Block'),site=req(v('drillsite'),'Drillsite'),depth=req(v('depth').replace(',','.'),'Shift start depth');
@@ -905,7 +963,8 @@ function build(){
 
   var hard=iss.filter(function(i){return i.c!=='warn';}),warns=iss.filter(function(i){return i.c==='warn';}),status;
   // pengecualian hanya untuk item ❌ (bukan field kosong / foto belum ada)
-  var canOv=hard.length>0&&hard.every(function(i){return i.c==='fail';});
+  var canOv=hard.length>0&&hard.every(function(i){return i.c==='fail'&&!i.noOv;});   // cuaca ⛔ tidak bisa dikecualikan
+  var noOv=hard.some(function(i){return i.noOv;});
   var ovReady=canOv&&seg.ov&&v('ovReason').length>=5;
   var ovAppr=!!(appr&&appr.ov);
   if(hard.length){
@@ -931,6 +990,11 @@ function build(){
     if(appr.sig)L.push('📎 Approval card + signature attached (first image)');
     L.push(demo?'*SAMPLE – NOT A REAL APPROVAL*':'*▶️ START DRILLING APPROVED*');}
   else L.push('⬜ Awaiting Rig Geologist signature — drilling may not start');
+  L.push('');
+  L.push('*E. HOLD LOG*');
+  if(!holds.length)L.push('No hold this shift');
+  holds.forEach(function(h){L=L.concat(holdDetail(h));});
+  var H=holdActive();
   // ---------- versi ringkas untuk WhatsApp: status dulu, hanya yang bermasalah ----------
   var C=[],MAXL=6;
   function shortName(n){if(!n||n==='__')return '__';var w=n.split(' ');return w.length>2?w[0]+' '+w[1]:n;}
@@ -960,8 +1024,29 @@ function build(){
   C.push('Hole '+(k||'__')+' · Equip '+eqN+'/'+eqA.length+' Normal · Visc '+fn(vs)+(v('tVisMin')?' ('+v('tVisMin')+'–'+v('tVisMax')+')':'')+' · pH '+fn(pa)+' · Photos '+have.length+'/'+act.length);
   C.push('👷 SPV '+shortName(sd)+' · Drl '+shortName(dr)+' · Asst '+shortName(as)+' · Geo '+shortName(geo));
   if(gOk.length)C.push('📍 maps.google.com/?q='+g0.lat.toFixed(5)+','+g0.lon.toFixed(5));
+  holds.filter(function(h){return h.res;}).forEach(function(h){
+    C.push('⏸️ Hold '+fmtT(new Date(h.time))+'–'+fmtT(new Date(h.res.time))+' · '+h.cat+': '+h.det);});
   if(v('catatan'))C.push('📝 '+v('catatan'));
-  return {text:C.join('\n'),detail:L.join('\n'),iss:iss,status:status,hard:hard.length,now:now,canOv:canOv,ovReady:ovReady,
+  // ---------- HOLD aktif: laporan WhatsApp khusus (checklist tidak wajib lengkap) ----------
+  if(H){
+    var D=[],ht=new Date(H.time),hg=photos.H&&photos.H.gps&&!photos.H.gps.pending&&!photos.H.gps.err?photos.H.gps:(gOk.length?g0:null);
+    if(demo)D.push('🧪 *SAMPLE – NOT A REAL REPORT*');
+    D.push('⛔ *DRILLING ON HOLD – '+HOLD_TAG[H.cat]+'*');
+    D.push(H.det+' · since '+fmtT(ht)+(fmtD(ht)!==tgl?' ('+fmtD(ht)+')':''));
+    D.push('Situation: '+H.reason);
+    D.push('✍️ Declared: '+H.name+' ('+H.role+') '+fmtT(ht));
+    D.push('🦺 Safety Officer: '+(H.so||'to assess')+' · PJO: '+(H.pjo||'to assess'));
+    D.push('Resume only when cleared by Safety Officer & PJO.');
+    D.push('');
+    D.push('*'+rig+' · '+hid+'*'+(blok!=='__'?' · '+blok:''));
+    D.push(tgl+' · '+shift+(seg.wx?' · '+WXE[seg.wx]+' '+seg.wx:'')+(fc?' · fcst '+fc.label+', rain '+fc.pmax+'%':''));
+    D.push('Pre-shift: '+(appr?'approved '+fmtT(at2)+' ('+shortName(appr.name)+')':apprC?'checked by contractor, not approved':'not signed'));
+    if(hg)D.push('📍 maps.google.com/?q='+hg.lat.toFixed(5)+','+hg.lon.toFixed(5));
+    if(holds.length>1)D.push('Earlier holds this shift: '+(holds.length-1));
+    if(v('catatan'))D.push('📝 '+v('catatan'));
+    C=D;
+  }
+  return {text:C.join('\n'),detail:L.join('\n'),iss:iss,status:status,hard:hard.length,now:now,canOv:canOv,ovReady:ovReady,noOv:noOv,hold:H,
     fails:hard.filter(function(i){return i.c==='fail';}).map(function(i){return i.t;}),warns:warns.length};
 }
 
@@ -985,12 +1070,13 @@ function render(){
   r.iss.forEach(function(i){var li=document.createElement('li');li.className=i.c;li.textContent=i.t;ul.appendChild(li);});
   var pill=$('pill');
   if(demo){pill.className='pill warnc';pill.textContent='Sample';}
+  else if(r.hold){pill.className='pill hold';pill.textContent='On hold';}
   else if(r.status==='bad'&&appr&&appr.ov){pill.className='pill orange';pill.textContent='Approved · exception';}
   else if(r.status==='bad'){pill.className='pill bad';pill.textContent='Not ready · '+r.hard;}
   else if(appr&&r.warns){pill.className='pill warnc';pill.textContent='Approved · notes';}
   else if(appr){pill.className='pill ok';pill.textContent='Approved';}
   else{pill.className='pill '+(r.status==='warn'?'warnc':'ok');pill.textContent=apprC?'Checked · awaiting geologist':'Ready · awaiting signatures';}
-  paintAppr(r);
+  paintAppr(r);paintHold(r);
   lastR=r;paintSteps(r);
   paintShareBtn();if(SC.key!==shareKey()&&Object.keys(photos).length)prepSoon();
   $('demoNote').classList.toggle('show',demo);
@@ -1147,6 +1233,10 @@ function load(){
   applyTargets();
   if(!seg.cRole)seg.cRole='Driller';
   appr=LS.get('psc4_appr',null);apprC=LS.get('psc6_apprC',null);
+  holds=LS.get('psc7_holds',[])||[];if(!seg.hRole)seg.hRole='Rig Geologist';
+  var hd=LS.get('psc7_hdraft',{})||{};
+  if(seg.hCat)fillDet();
+  H_FIELDS.forEach(function(f){if(hd[f]!=null&&$(f))$(f).value=hd[f];});
 }
 FIELDS.forEach(function(f){var e=$(f);if(!e)return;
   var h=function(){if(f==='formasi'||f==='ukuran')applyTargets();save();render();};
@@ -1155,8 +1245,8 @@ FIELDS.forEach(function(f){var e=$(f);if(!e)return;
 // ---------- approval & signature ----------
 // catatan & alasan pengecualian tidak ikut: mengisinya setelah TTD tidak membatalkan approval
 function snap(){
-  var s2={};Object.keys(seg).forEach(function(k){if(k!=='ov')s2[k]=seg[k];});
-  var o={s:s2,p:Object.keys(photos).sort().map(function(k){return k+':'+photos[k].taken.getTime();})};
+  var s2={};Object.keys(seg).forEach(function(k){if(k!=='ov'&&k!=='hCat'&&k!=='hRole')s2[k]=seg[k];});   // isian Hold tidak membatalkan TTD
+  var o={s:s2,p:Object.keys(photos).filter(function(k){return k!=='H';}).sort().map(function(k){return k+':'+photos[k].taken.getTime();})};
   FIELDS.forEach(function(f){if(f!=='catatan'&&f!=='ovReason')o[f]=v(f);});return JSON.stringify(o);
 }
 function saveApprC(){if(!demo)LS.set('psc6_apprC',apprC);}
@@ -1228,10 +1318,12 @@ function paintAppr(r){
   }else{
     sig.style.display='block';img.style.display='none';
     info.className='appr wait';
-    info.textContent=!apprC?'Waiting for contractor signature.':r.status!=='bad'?'Awaiting Rig Geologist signature.'
+    info.textContent=r.hold?'⛔ On hold — approval paused until the hold is lifted.'
+      :!apprC?'Waiting for contractor signature.':r.status!=='bad'?'Awaiting Rig Geologist signature.'
+      :r.noOv?'⛔ Thunderstorm — cannot be approved or exempted. Declare a Hold; resume when the Safety Officer & PJO clear it.'
       :!r.canOv?'Some fields/photos are still empty — complete them before signing.'
       :r.ovReady?'Ready to approve WITH EXCEPTION.':'❌ items present. Fix them first, or enable the exception & write the reason.';
-    $('bApprove').disabled=!apprC||(r.status==='bad'&&!r.ovReady);
+    $('bApprove').disabled=!!r.hold||!apprC||(r.status==='bad'&&!r.ovReady);
     $('bApprove').textContent=r.status==='bad'&&r.ovReady?'Approve with Exception':'Approve Start Drilling';
   }
   var ob=$('ovBox'),showOv=!appr&&r.canOv&&!demo;
@@ -1241,6 +1333,8 @@ function paintAppr(r){
 $('bSigClr').addEventListener('click',function(){clearSig();if(appr){appr=null;saveAppr();}render();});
 function approve(){
   var r=build();
+  if(r.hold){toast('On hold — lift the hold first (Safety Officer & PJO)');return false;}
+  if(r.noOv){toast('Thunderstorm — drilling may not start. Declare a Hold instead');return false;}
   if(r.status==='bad'&&!r.canOv){toast('Some fields/photos are still empty — cannot approve yet');return false;}
   if(r.status==='bad'&&!seg.ov){toast('❌ items present — fix them, or enable the exception');return false;}
   if(r.status==='bad'&&!r.ovReady){toast('Write the exception reason first');return false;}
@@ -1252,11 +1346,101 @@ function approve(){
   saveAppr();render();toast(appr.ov?'Approved with exception':'Approved — start drilling');return true;
 }
 $('bApprove').addEventListener('click',function(){if(demoBlock())return;approve();});
+// ---------- HOLD: stop drilling karena cuaca / isu sosial / kabut asap ----------
+// Dicatat oleh Rig Geologist atau SPV Drilling. Kapan lanjut kerja = penilaian Safety Officer & PJO (bukan aturan di app).
+function holdActive(){var h=holds[holds.length-1];return h&&!h.res?h:null;}
+function holdDetail(h){
+  var t=new Date(h.time),o=[];
+  o.push('⛔ '+h.cat+' – '+h.det+' | from '+fmtD(t)+' '+fmtT(t)+(h.res?' to '+fmtD(new Date(h.res.time))+' '+fmtT(new Date(h.res.time)):' (STILL ON HOLD)'));
+  o.push('Situation: '+h.reason);
+  o.push('Declared by: '+h.name+' ('+h.role+')');
+  o.push('Safety Officer: '+(h.so||'to assess')+' | PJO: '+(h.pjo||'to assess'));
+  if(h.res)o.push('▶️ Resumed by '+h.res.name+' ('+h.res.role+')'+(h.res.note?' — '+h.res.note:''));
+  return o;
+}
+function saveHolds(){if(!demo)LS.set('psc7_holds',holds);}
+var H_FIELDS=['hDet','hReason','hSO','hPJO','hResNote'];
+function hSave(){if(demo)return;var d={};H_FIELDS.forEach(function(f){d[f]=v(f);});LS.set('psc7_hdraft',d);}
+function hWho(){return seg.hRole==='SPV Drilling'?pick('spvd'):pick('geologist');}
+function fillDet(){
+  var sel=$('hDet'),cur=sel.value,list=HOLD_DET[seg.hCat]||[];
+  var want=list.length?'<option value="">— select —</option>'+list.map(function(o){return '<option>'+o+'</option>';}).join(''):'<option value="">— select category first —</option>';
+  if(sel.getAttribute('data-c')!==(seg.hCat||'')){sel.innerHTML=want;sel.setAttribute('data-c',seg.hCat||'');sel.value=list.indexOf(cur)>=0?cur:'';}
+}
+H_FIELDS.forEach(function(f){var e=$(f);var h=function(){hSave();render();};e.addEventListener('input',h);e.addEventListener('change',h);});
+// tanda tangan Hold
+var hSig=$('hSig'),hx=null,hInk=false,hDraw=false;
+function initHSig(){
+  try{var dpr=window.devicePixelRatio||1,w=hSig.clientWidth;if(!w)return;
+    hSig.width=Math.round(w*dpr);hSig.height=Math.round(120*dpr);hx=hSig.getContext('2d');
+    if(hx){hx.setTransform(dpr,0,0,dpr,0,0);hx.lineWidth=2.4;hx.lineCap='round';hx.lineJoin='round';hx.strokeStyle='#7a1d14';}
+  }catch(e){hx=null;}
+  hInk=false;
+}
+function clearHSig(){if(hx){hx.save();hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,hSig.width,hSig.height);hx.restore();}hInk=false;}
+function hpos(e){var b=hSig.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];}
+hSig.addEventListener('pointerdown',function(e){if(!hx)initHSig();if(!hx)return;hDraw=true;
+  try{hSig.setPointerCapture(e.pointerId);}catch(_){}var q=hpos(e);hx.beginPath();hx.moveTo(q[0],q[1]);e.preventDefault();});
+hSig.addEventListener('pointermove',function(e){if(!hDraw)return;var q=hpos(e);hx.lineTo(q[0],q[1]);hx.stroke();hInk=true;e.preventDefault();});
+['pointerup','pointercancel','pointerleave'].forEach(function(t){hSig.addEventListener(t,function(){hDraw=false;});});
+$('holdBox').addEventListener('toggle',function(){if(this.open&&!hInk)initHSig();});
+$('bHSigClr').addEventListener('click',clearHSig);
+$('fH').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  setPhoto('H',f,new Date(f.lastModified||Date.now()));e.target.value='';
+  photos.H.gps={pending:true};render();
+  getGPS().then(function(g){if(!g.err)gotPos(g);if(photos.H&&photos.H.file===f){photos.H.gps=g;render();prepSoon();}});
+});
+function openHold(){go(5);var b=$('holdBox');b.open=true;if(!hInk)initHSig();try{b.scrollIntoView({block:'start'});}catch(e){}}
+$('bHoldTop').addEventListener('click',openHold);
+$('bHold').addEventListener('click',function(){
+  if(demoBlock())return;
+  if(holdActive()){toast('Already on hold');return;}
+  var need=[];
+  if(!v('rig'))need.push('Rig');if(!v('drillsite'))need.push('Drillsite');if(!seg.shift)need.push('Shift');
+  if(!seg.hCat)need.push('Category');if(!v('hDet'))need.push('Detail');if(v('hReason').length<5)need.push('Situation');
+  var nm=hWho();if(!nm)need.push((seg.hRole||'Rig Geologist')+' name (Shift ID page)');
+  if(need.length){toast('Fill first: '+need.join(', '));return;}
+  if(hx&&!hInk){toast('Sign first');return;}
+  holds.push({cat:seg.hCat,det:v('hDet'),reason:v('hReason'),so:v('hSO'),pjo:v('hPJO'),role:seg.hRole||'Rig Geologist',name:nm,
+    time:Date.now(),sig:hx&&hInk?hSig.toDataURL('image/png'):''});
+  saveHolds();clearHSig();render();toast('HOLD declared — share the report to the WhatsApp group');go(6);
+});
+$('bResume').addEventListener('click',function(){
+  if(demoBlock())return;
+  var h=holdActive();if(!h)return;
+  var nm=hWho()||h.name;
+  if(v('hResNote').length<5){toast('Write who cleared it (Safety Officer & PJO) first');return;}
+  ask('Lift the hold? Confirm the Safety Officer & PJO have cleared the site for work.','Yes, resume').then(function(ok){
+    if(!ok)return;
+    h.res={time:Date.now(),name:nm,role:seg.hRole||'Rig Geologist',note:v('hResNote')};
+    ['hDet','hReason','hResNote'].forEach(function(f){$(f).value='';});hSave();
+    saveHolds();render();toast('Hold lifted — update the weather & complete the checklist');
+  });
+});
+function paintHold(r){
+  fillDet();
+  var H=r.hold,box=$('holdBox');
+  box.classList.toggle('active',!!H);
+  $('holdSum').textContent=H?'⛔ ON HOLD – '+HOLD_TAG[H.cat]+' since '+fmtT(new Date(H.time)):'⛔ Hold — stop drilling (weather, social issue, smoke haze)';
+  var tb=$('bHoldTop');tb.classList.toggle('on',!!H);tb.textContent=H?'⛔ ON HOLD':'⛔ Hold';
+  $('hForm').style.display=H?'none':'block';$('hResume').style.display=H?'block':'none';
+  var hn=$('hNow');hn.style.display=H?'block':'none';
+  if(H){hn.innerHTML='';holdDetail(H).forEach(function(t,i){var d=document.createElement('div');d.textContent=t;if(!i)d.style.fontWeight='700';hn.appendChild(d);});}
+  var past=holds.filter(function(h){return h.res;});
+  $('hHist').innerHTML='';
+  past.forEach(function(h){var li=document.createElement('li');
+    li.textContent='Hold '+fmtT(new Date(h.time))+'–'+fmtT(new Date(h.res.time))+' · '+h.cat+': '+h.det;$('hHist').appendChild(li);});
+  $('hName').value=hWho()||'—';
+  var p=photos.H,m=$('mtH');
+  m.innerHTML=p?'<span class="ok">Taken '+fmtD(p.taken)+' '+fmtT(p.taken)+'</span><br><span>'+gpsTxt(p.gps).replace('GPS: ','Location ')+'</span>':'';
+}
 // Kartu status selalu dibuat (gambar pertama di WhatsApp): Approved / Menunggu TTD / Tidak siap / Contoh.
 function sigCard(r){
   var signed=!!(appr&&appr.sig);
   return Promise.all([signed?loadImg(appr.sig).catch(function(){return null;}):null,apprC&&apprC.sig?loadImg(apprC.sig).catch(function(){return null;}):null,
-    loadImg('card-bg.jpg').catch(function(){return null;}),loadImg('alamtri-logo.png').catch(function(){return null;})]).then(function(ims){var img=ims[0],imgC=ims[1],bg=ims[2],logo=ims[3];
+    loadImg('card-bg.jpg').catch(function(){return null;}),loadImg('alamtri-logo.png').catch(function(){return null;}),
+    r.hold&&r.hold.sig?loadImg(r.hold.sig).catch(function(){return null;}):null]).then(function(ims){var img=ims[0],imgC=ims[1],bg=ims[2],logo=ims[3],imgH=ims[4];
     var W=1080,H=1350,P=56,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
     var navy='#1f3a5f',ink='#1d2430',mut='#5b6573',ok='#1e7a3c',wr='#9a5a00';
     x.textBaseline='alphabetic';x.textAlign='left';
@@ -1279,6 +1463,53 @@ function sigCard(r){
     function rr(px,py,pw,ph,rad){x.beginPath();x.moveTo(px+rad,py);x.arcTo(px+pw,py,px+pw,py+ph,rad);x.arcTo(px+pw,py+ph,px,py+ph,rad);x.arcTo(px,py+ph,px,py,rad);x.arcTo(px,py,px+pw,py,rad);x.closePath();}
     rr(28,HH+18,W-56,H-HH-46,22);x.fillStyle=bg?'rgba(238,241,244,.80)':'#fff';x.fill();
     if(bg){x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=2;x.stroke();}
+    if(r.hold){   // ---------- kartu HOLD ----------
+      var HD=r.hold,ht=new Date(HD.time),fcH=wxShift();
+      rr(P,HH+46,W-2*P,98,12);x.fillStyle='#fbeceb';x.fill();
+      x.fillStyle='#c4372c';x.fillRect(P,HH+46,12,98);
+      x.font='bold 44px Arial';x.fillText(demo?'SAMPLE – ON HOLD':'ON HOLD – '+HOLD_TAG[HD.cat],P+32,HH+111);
+      var hgps=(function(){var g=photos.H&&photos.H.gps;if(g&&!g.pending&&!g.err)return g;
+        var k=activePh().filter(function(n){var q=photos[n]&&photos[n].gps;return q&&!q.pending&&!q.err;})[0];return k?photos[k].gps:null;})();
+      var hrows=[
+        ['Reason',HD.det],
+        ['Hold since',fmtD(ht)+'  '+fmtT(ht)],
+        ['Weather (actual)',(seg.wx||'-')+(fcH?' · fcst '+fcH.label.toLowerCase()+' '+fcH.pmax+'%':'')],
+        ['Safety Officer',HD.so||'to assess'],
+        ['PJO (contractor)',HD.pjo||'to assess'],
+        ['Pre-shift',appr?'Approved '+fmtT(new Date(appr.time)):apprC?'Checked, not approved':'Not signed'],
+        ['GPS location',hgps?hgps.lat.toFixed(5)+', '+hgps.lon.toFixed(5):'-']
+      ];
+      var hy=HH+200;
+      hrows.forEach(function(rw){
+        x.fillStyle=mut;x.font='30px Arial';x.fillText(rw[0],P,hy);
+        var fsz=32;x.font='bold 32px Arial';while(fsz>22&&x.measureText(rw[1]).width>W-2*P-330){fsz-=2;x.font='bold '+fsz+'px Arial';}
+        x.fillStyle=rw[0]==='Reason'?'#c4372c':ink;x.fillText(rw[1],P+330,hy);
+        x.strokeStyle='rgba(120,135,150,.28)';x.lineWidth=2;x.beginPath();x.moveTo(P,hy+18);x.lineTo(W-P,hy+18);x.stroke();
+        hy+=51;
+      });
+      // situasi lapangan: dibungkus maks 3 baris
+      x.fillStyle=ink;x.font='italic 28px Arial';
+      var words=('“'+HD.reason+'”').split(/\s+/),line='',lines=[];
+      words.forEach(function(w){var t=line?line+' '+w:w;if(x.measureText(t).width>W-2*P&&line){lines.push(line);line=w;}else line=t;});
+      if(line)lines.push(line);
+      if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].replace(/\s*\S*$/,'')+' …';}
+      lines.forEach(function(l){x.fillText(l,P,hy+8);hy+=38;});
+      x.fillStyle='#c4372c';x.font='bold 26px Arial';x.fillText('Resume only when cleared by the Safety Officer & PJO.',P,hy+14);
+      // kotak kiri: yang menyatakan HOLD · kanan: status lanjut kerja
+      var hby=hy+56,hgap=24,hbw=(W-2*P-hgap)/2,hbh=Math.max(120,Math.min(200,H-hby-150));
+      x.fillStyle=mut;x.font='bold 22px Arial';x.fillText('HOLD DECLARED BY',P,hby);x.fillText('RESUME',P+hbw+hgap,hby);
+      [P,P+hbw+hgap].forEach(function(bx){x.fillStyle='rgba(255,255,255,.75)';x.fillRect(bx,hby+14,hbw,hbh);
+        x.strokeStyle='#d9a19b';x.lineWidth=2;x.setLineDash([10,8]);x.strokeRect(bx,hby+14,hbw,hbh);x.setLineDash([]);});
+      if(imgH){var sw2=hbw-30,sh2=sw2*imgH.naturalHeight/imgH.naturalWidth;if(sh2>hbh-20){sh2=hbh-20;sw2=sh2*imgH.naturalWidth/imgH.naturalHeight;}
+        x.drawImage(imgH,P+(hbw-sw2)/2,hby+14+(hbh-sh2)/2,sw2,sh2);}
+      x.textAlign='center';x.fillStyle='#c4372c';x.font='bold 30px Arial';x.fillText('STILL ON HOLD',P+hbw+hgap+hbw/2,hby+14+hbh/2-6);
+      x.fillStyle=mut;x.font='22px Arial';x.fillText('Safety Officer & PJO decide',P+hbw+hgap+hbw/2,hby+14+hbh/2+30);x.textAlign='left';
+      var fs2=30;x.fillStyle=ink;x.font='bold 30px Arial';while(fs2>20&&x.measureText(HD.name).width>hbw){fs2-=2;x.font='bold '+fs2+'px Arial';}
+      x.fillText(HD.name,P,hby+hbh+60);
+      x.fillStyle=mut;x.font='24px Arial';x.fillText(HD.role+'  ·  '+fmtT(ht),P,hby+hbh+96);
+      if(demo)wm(x,W,H);
+      return new Promise(function(res){c.toBlob(res,'image/jpeg',0.9);});
+    }
     // status banner
     var warns=r.iss.filter(function(i){return i.c==='warn';});
     var ban=demo?['#fbeceb','#c4372c','SAMPLE – NOT A REAL APPROVAL']
@@ -1378,7 +1609,7 @@ function demoPhoto(n){
   });
 }
 $('bDemo').addEventListener('click',function(){
-  demo=true;appr=null;apprC=null;clearSig();clearSigC();
+  demo=true;appr=null;apprC=null;holds=[];clearSig();clearSigC();
   FIELDS.forEach(function(f){if($(f))$(f).value=DEMO[f]||'';});
   $('tgl').value=today();
   seg={shift:'Day',kondisi:'Waterloss',p2h:'Yes',cRole:'Driller',wx:'Rain'};
@@ -1413,7 +1644,7 @@ function stamp(n){
     x.drawImage(img,0,0,w,h);
     var fs=Math.max(14,Math.round(w/42)),lh=fs*1.35;
     var lines=(demo?['SAMPLE – NOT A REAL REPORT']:[]).concat([
-      PH[n].t.replace(/ \(.*\)$/,'')+' · '+(v('rig')||'-')+' · '+(v('drillsite')?holeId():'-')+' · '+(seg.shift||'-'),
+      (PH[n]?PH[n].t.replace(/ \(.*\)$/,''):'SITE CONDITION (HOLD)')+' · '+(v('rig')||'-')+' · '+(v('drillsite')?holeId():'-')+' · '+(seg.shift||'-'),
       fmtD(p.taken)+' '+fmtT(p.taken)+' · '+gpsTxt(p.gps).replace('GPS: ','')]);
     var bh=lh*lines.length+fs*0.8;
     x.fillStyle='rgba(0,0,0,0.6)';x.fillRect(0,h-bh,w,bh);
@@ -1470,20 +1701,20 @@ $('bWa').addEventListener('click',function(){
 // Beberapa browser (terutama iPhone) menolak share jika ada jeda proses setelah tombol ditekan.
 var SC={key:null,files:null,notes:[],busy:null};
 function shareKey(){
-  return snap()+'|'+(apprC?apprC.time:'')+'|'+(appr?appr.time:'')+'|'+(seg.ov||'')+v('ovReason')+'|'+v('catatan')+'|'+v('tVisMin')+v('tVisMax')+'|'+
+  return snap()+'|'+(apprC?apprC.time:'')+'|'+(appr?appr.time:'')+'|'+holds.map(function(h){return h.time+'-'+(h.res?h.res.time:'');}).join(',')+'|'+(seg.ov||'')+v('ovReason')+'|'+v('catatan')+'|'+v('tVisMin')+v('tVisMax')+'|'+
     Object.keys(photos).sort().map(function(k){var g=photos[k].gps;return k+':'+(g?(g.pending?'p':g.err||g.lat):'')}).join(',');
 }
 function prepare(){
   var key=shareKey();
   if(SC.key===key&&SC.files)return Promise.resolve(SC);
   if(SC.busy&&SC.busyKey===key)return SC.busy;
-  var r=build(),ns=activePh().filter(function(n){return photos[n];}),notes=[];
+  var r=build(),ns=activePh().concat(['H']).filter(function(n){return photos[n];}),notes=[];
   var jobs=ns.map(function(n){
     return stamp(n).then(function(b){return new File([b],fileBase()+'_F'+n+'.jpg',{type:'image/jpeg'});})
       .catch(function(){notes.push(n);var f=photos[n].file;return new File([f],fileBase()+'_F'+n+'_orig.'+((f.type.split('/')[1]||'jpg').replace('jpeg','jpg')),{type:f.type||'image/jpeg'});});
   });
   // kartu approval + TTD di urutan pertama: di WhatsApp teks jadi caption gambar pertama
-  jobs.unshift(sigCard(r).then(function(b){return new File([b],fileBase()+(appr&&appr.sig?'_0_APPROVAL.jpg':'_0_STATUS.jpg'),{type:'image/jpeg'});}).catch(function(){notes.push('status card');return null;}));
+  jobs.unshift(sigCard(r).then(function(b){return new File([b],fileBase()+(r.hold?'_0_HOLD.jpg':appr&&appr.sig?'_0_APPROVAL.jpg':'_0_STATUS.jpg'),{type:'image/jpeg'});}).catch(function(){notes.push('status card');return null;}));
   SC.busyKey=key;
   SC.busy=Promise.all(jobs).then(function(files){
     SC={key:key,files:files.filter(Boolean),notes:notes,busy:null};paintShareBtn();return SC;
@@ -1573,14 +1804,16 @@ $('bSave').addEventListener('click',function(){
   }).catch(function(){toast('Save failed — try opening the file in Google Chrome');});
 });
 $('bNew').addEventListener('click',function(){
-  ask(demo?'Clear the SAMPLE data and start a blank form?':'Start a new shift? Entries, photos & signature for this shift are cleared. Rig, drillsite, hole type & size, formation, bit & IBC are kept.','Yes, New Shift').then(function(ok){if(ok)newShift();});
+  ask(demo?'Clear the SAMPLE data and start a blank form?':'Start a new shift? Entries, photos & signature for this shift are cleared. Rig, drillsite, hole type & size, formation, bit & IBC are kept.'+
+    (holdActive()?' The active HOLD is cleared too — declare it again on the new shift if the site is still unsafe.':''),'Yes, New Shift').then(function(ok){if(ok)newShift();});
 });
 function newShift(){
   var wasDemo=demo;demo=false;
   FIELDS.forEach(function(f){if((wasDemo||KEEP.indexOf(f)<0)&&$(f))$(f).value='';});
   applyTargets();
   $('tgl').value=today();
-  seg={shift:seg.shift==='Day'?'Night':'Day',cRole:'Driller'};
+  seg={shift:seg.shift==='Day'?'Night':'Day',cRole:'Driller',hRole:'Rig Geologist'};
+  holds=[];LS.set('psc7_holds',[]);H_FIELDS.forEach(function(f){$(f).value='';});hSave();clearHSig();$('holdBox').open=false;
   appr=null;clearSig();LS.set('psc4_appr',null);apprC=null;clearSigC();LS.set('psc6_apprC',null);
   clearPhotos();save();render();visited={0:1};go(0);toast('Form ready for '+seg.shift+' shift');
 }
