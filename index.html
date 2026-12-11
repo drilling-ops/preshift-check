@@ -188,6 +188,12 @@ body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:l
 .btn.stop{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn.go{background:var(--ok);border-color:var(--ok);color:#fff}
 .pill.hold{--c:#fff;background:var(--bad);color:#fff}
+/* Shift activity: Coring / Rig move / Standby — shift tanpa coring tidak butuh Rig Geologist */
+.ncOnly{display:none}body.nc .ncOnly{display:grid}
+body.nc .corOnly{display:none!important}
+.ncNote{display:none;margin:12px 16px 16px}body.nc .ncNote{display:block}
+.seg[data-k=act] button.on{background:#1f4e85;color:#fff}
+.pill.nc{--c:#1f4e85;background:#e8eef5}
 
 /* tombol */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--fg);font:600 14px var(--fb);text-align:center}
@@ -232,7 +238,7 @@ body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:l
 <body>
 <header class="app">
   <div class="r1"><h1>Pre-Shift Check</h1><button id="bHoldTop" class="ghost hold" type="button">⛔ Hold</button><button id="bDemo" class="ghost" type="button">Sample</button></div>
-  <div class="r2"><div id="sub">Coring · fill before the first run</div><div class="pill" id="pill">—</div></div>
+  <div class="r2"><div id="sub">Drilling · fill before the first run</div><div class="pill" id="pill">—</div></div>
   <div class="wx" id="wx"></div>
   <nav class="steps" id="steps" aria-label="Steps"></nav>
 </header>
@@ -252,6 +258,15 @@ body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:l
     </div>
     <div class="row one">
       <div><label>Shift</label><div class="seg" data-k="shift"></div></div>
+    </div>
+    <div class="row one">
+      <div><label>Shift activity</label><div class="seg" data-k="act"></div><p class="hint" id="actHint" style="margin-top:5px"></p></div>
+    </div>
+    <div class="row one ncOnly" id="moveRow">
+      <div><label>Next drillsite (rig moves to) <span class="hint">(optional)</span></label><input id="moveTo" list="dsAll" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. WSU076"><datalist id="dsAll"></datalist></div>
+    </div>
+    <div class="row one ncOnly">
+      <div><label id="actNoteLbl">Note</label><input id="actNote" placeholder="mis. bongkar mast, siap rig move besok pagi"></div>
     </div>
     <div class="row one">
       <div><label>Weather at shift start (actual)</label><div class="seg" data-k="wx"></div><p class="hint" id="wxHint" style="margin-top:5px"></p></div>
@@ -281,6 +296,7 @@ body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:l
       <div class="combo"><label>Drillsite</label><div class="cbox"><input id="drillsite" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Select or type, e.g. WS / ES / BH"><button type="button" id="dsBtn" aria-label="Show drillsite list"></button></div>
         <div class="sugg" id="dsList" role="listbox"></div><div class="hint" id="dsInfo"></div></div>
     </div>
+    <div class="corOnly">
     <div class="row">
       <div><label>Hole type (auto)</label><select id="jenis" class="lock" tabindex="-1"><option value="">—</option>
         <option>GT</option><option>SPT</option><option>Stratigraphic</option><option>Twin Hole</option></select></div>
@@ -300,17 +316,21 @@ body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:l
     <div class="row one">
       <div><label>Formation</label><select id="formasi"><option value="">— select —</option><option>Solid</option><option>Broken/Brittle/Sandy</option><option>Clay / Coal Seam</option></select></div>
     </div>
+    </div>
+    <p class="hint ncOnly" style="display:none" id="dhNc"></p>
   </div>
 </section>
 
 <section>
   <h2>Drilling Equipment</h2><p class="lead">Condition of each tool before the first run.</p>
-  <div class="bd" id="eqList"></div>
+  <div class="std ncNote">Not needed — no drilling this shift. Tap Next.</div>
+  <div class="bd corOnly" id="eqList"></div>
 </section>
 
 <section>
   <h2>Mud</h2><p class="lead">Tank formula &amp; viscosity test result.</p>
-  <div class="bd">
+  <div class="std ncNote">Not needed — no drilling this shift. Tap Next.</div>
+  <div class="bd corOnly">
     <div class="row one">
       <div><label>Vol. IBC tank (L)</label><select id="ibc"><option value="">— select —</option><option>1000</option><option value="others">Others</option></select>
         <input class="lain" id="ibcLain" inputmode="numeric" placeholder="Volume (L)"></div>
@@ -337,7 +357,7 @@ body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:l
       <div><label id="visLbl">Viscosity (s/qt)</label><input id="vis" inputmode="decimal"></div>
     </div>
   </div>
-  <details id="tgtBox">
+  <details id="tgtBox" class="corOnly">
     <summary>Recommended viscosity (auto from formation &amp; hole size)</summary>
     <div class="bd">
       <div class="row"><div><label>Recommended min (s/qt)</label><input id="tVisMin" class="ro" readonly tabindex="-1"></div><div><label>Recommended max (s/qt)</label><input id="tVisMax" class="ro" readonly tabindex="-1"></div></div>
@@ -387,8 +407,8 @@ body[data-wx=haze]{background:#F1EEE8}body[data-wx=haze] header.app{background:l
       <button class="btn pri" id="bConfirm" type="button">Confirm checklist</button>
     </div>
     <div class="appr wait" id="cInfo"></div>
-    <div class="sub sg"><span class="stepn" id="gStep">2</span>Approved by Rig Geologist</div>
-    <div id="geoBox">
+    <div class="sub sg corOnly"><span class="stepn" id="gStep">2</span>Approved by Rig Geologist</div>
+    <div id="geoBox" class="corOnly">
     <div class="row one"><div><label>Rig Geologist (auto from Shift ID)</label><select id="spv" data-people="geo" class="lock" tabindex="-1"></select><input class="lain ro" id="spvLain" readonly tabindex="-1"><p class="hint" id="spvHint" style="margin-top:5px"></p></div></div>
     <div id="ovBox" class="ovbox">
       <b>❌ items are holding drilling</b>
@@ -508,7 +528,9 @@ var WARN={'Replace Soon':1,'Needs Repair':1,'Needs Replacement':1};
 var REM={'Damaged':1,'Not Available':1};
 
 var SEGS={ov:['Approve with exception'],cRole:['Driller','SPV Drilling'],wx:['Clear','Cloudy','Rain','Thunderstorm','Haze'],shift:['Day','Night'],kondisi:['Normal','Waterloss','Caving','Collapse'],p2h:['Yes','No'],
-  hCat:['Weather','Social issue','Smoke haze'],hRole:['Rig Geologist','SPV Drilling']};
+  hCat:['Weather','Social issue','Smoke haze'],hRole:['Rig Geologist','SPV Drilling'],act:['Drilling','Rig move / Prep','Standby / Maint.']};
+var ACT={'Rig move / Prep':{i:'🚚',t:'RIG MOVE PREP'},'Standby / Maint.':{i:'🔧',t:'STANDBY / MAINTENANCE'}};
+function nonCoring(){return !!ACT[seg.act];}
 var NEG={'Collapse':1,'No':1,'Thunderstorm':1},WRN={'Waterloss':1,'Caving':1,'Haze':1};
 // HOLD — drilling tidak boleh mulai / dihentikan karena hal di luar checklist. Lanjut kerja = keputusan Safety Officer & PJO.
 var HOLD_DET={
@@ -524,7 +546,7 @@ var PH={
 var MAX_AGE_MIN=180;
 
 var LAIN={spv:'__lain',spvd:'__lain',driller:'__lain',asst:'__lain',geologist:'__lain',bitTipe:'Custom',bitSeri:'Other',ibc:'others'};
-var FIELDS=['rig','tgl','depth','block','drillsite','jenis','ukuran','fase','driller','drillerLain','asst','asstLain','geologist','geologistLain',
+var FIELDS=['moveTo','actNote','rig','tgl','depth','block','drillsite','jenis','ukuran','fase','driller','drillerLain','asst','asstLain','geologist','geologistLain',
   'bitTipe','bitTipeLain','bitSeri','bitSeriLain','bitKond',
   'ibc','ibcLain','formasi','phAir','bent','trol','hivis','soda','plug','others','vis','catatan','spv','spvLain','spvd','spvdLain','ovReason'];
 EQ.forEach(function(e){FIELDS.push('eq_'+e.id,'eq_'+e.id+'Rem');});
@@ -695,8 +717,8 @@ function inR(x){
 function fr(rg){return rg[0]===rg[1]?fq(rg[0]):fq(rg[0])+'–'+fq(rg[1]);}
 function inStd(x,rg){var lo=rg[0],hi=rg[1];if(lo===hi){lo=lo*(1-TOL);hi=hi*(1+TOL);}return x>=lo-1e-9&&x<=hi+1e-9;}
 function mk(s){return s==='ok'?'✅':s==='fail'?'❌':s==='warn'?'⚠️':'⬜';}
-function activeEq(){return EQ.filter(function(e){return !e.sptOnly||isSPT();});}
-function activePh(){return Object.keys(PH).filter(function(n){return !PH[n].sptOnly||isSPT();});}
+function activeEq(){if(nonCoring())return [];return EQ.filter(function(e){return !e.sptOnly||isSPT();});}
+function activePh(){if(nonCoring())return ['2'];return Object.keys(PH).filter(function(n){return !PH[n].sptOnly||isSPT();});}
 
 function applyTargets(){
   var f=v('formasi'),s=size();
@@ -766,6 +788,11 @@ function paintWx(){
 // ---------- paint UI state ----------
 function paint(now){
   paintWx();
+  var NC=nonCoring();document.body.classList.toggle('nc',NC);
+  $('actHint').textContent=NC?'No drilling this shift — only Driller or SPV Drilling signs. Equipment & mud not needed. The next drilling shift needs the full check.':'';
+  $('actNoteLbl').textContent=seg.act==='Standby / Maint.'?'Reason (required)':'Note (optional)';
+  $('moveRow').style.display=seg.act==='Rig move / Prep'?'':'none';
+  $('dhNc').style.display=NC?'block':'none';$('dhNc').textContent=NC?'Drillsite = where the rig is now. Hole details are not needed for this shift.':'';
   Array.prototype.forEach.call(document.querySelectorAll('.seg[data-k]'),function(el){
     var k=el.getAttribute('data-k');
     Array.prototype.forEach.call(el.children,function(b){
@@ -789,7 +816,7 @@ function paint(now){
   });
   $('eqCount').textContent=eqDone+' of '+eqTot+' items checked · '+eqNorm+' Normal'+(seg.p2h?' · P2H '+seg.p2h:' · P2H pending');
   Object.keys(PH).forEach(function(n){
-    $('phr'+n).classList.toggle('hide',!!PH[n].sptOnly&&!isSPT());
+    $('phr'+n).classList.toggle('hide',activePh().indexOf(n)<0);
     var m=$('mt'+n),p=photos[n];
     if(!p){m.innerHTML='<span class="bad">No photo yet</span>';return;}
     var old=(now-p.taken)/60000>MAX_AGE_MIN;
@@ -802,7 +829,7 @@ function paint(now){
   if(!dc){di.textContent=v('block')?'Tap ▾ for the '+v('block')+' drillsite list, or type 2 letters to search.':'Select a block first, or tap ▾ / type 2 letters to search all blocks.';di.className='hint';}
   else if(dc.bad&&document.activeElement===$('drillsite')){di.textContent='Select a drillsite from the list below.';di.className='hint';}
   else if(dc.bad){di.textContent=dc.bad;di.className='hint bad';}
-  else if(dc.warn){di.textContent=DS.blocks[dc.x[1]]+' · status '+dc.x[2]+' — confirm this is the right drillsite';di.className='hint warnc';}
+  else if(dc.warn){di.textContent=dc.warn;di.className='hint warnc';}
   else{di.textContent=DS.blocks[dc.x[1]]+' · status '+(dc.x[2]||'-');di.className='hint ok';}
   var hi=$('holeInfo'),j=v('jenis');
   hi.textContent=!j?'Hole type & size fill in automatically once a drillsite is selected.'
@@ -838,21 +865,24 @@ function build(){
   else miss('Date');
   var shift=req(seg.shift,'Shift');
   if(!seg.wx)miss('Weather at shift start');
+  else if(seg.wx==='Thunderstorm'&&nonCoring())warn('Thunderstorm — follow the site lightning procedure; declare Hold if work must stop');
   else if(seg.wx==='Thunderstorm')iss.push({c:'fail',s:0,noOv:1,t:'Thunderstorm at shift start — drilling may not start (Safety Officer & PJO decide when to resume)'});
   else if(seg.wx==='Haze')warn('Smoke haze at shift start — check visibility & air quality; declare Hold if hazardous');
-  var fc=wxShift();
+  var fc=wxShift(),NC=nonCoring(),AC=ACT[seg.act];
+  if(NC&&seg.act==='Standby / Maint.'&&!v('actNote'))miss('Standby reason');
+  if(NC&&v('moveTo')&&!siteOf(v('moveTo')))warn('Next drillsite '+v('moveTo').toUpperCase()+' is not in the Active Site list');
   cur=1;   // field drillhole ada di halaman Drillhole
-  var blok=req(v('block'),'Block'),site=req(v('drillsite'),'Drillsite'),depth=req(v('depth').replace(',','.'),'Shift start depth');
+  var blok=req(v('block'),'Block'),site=req(v('drillsite'),'Drillsite'),depth=NC?(v('depth')||'-'):req(v('depth').replace(',','.'),'Shift start depth');
   var dc=dsCheck();if(dc&&dc.bad)fail(dc.bad);else if(dc&&dc.warn)warn(dc.warn);
-  var jenis=req(v('jenis'),'Hole type'),uk;
-  if(v('jenis')==='Twin Hole'&&!v('fase'))miss('Hole phase (PO/PC)');
+  var jenis=NC?v('jenis'):req(v('jenis'),'Hole type'),uk;
+  if(!NC&&v('jenis')==='Twin Hole'&&!v('fase'))miss('Hole phase (PO/PC)');
   uk=v('ukuran')||'__';jenis=jenisTxt();var hid=v('drillsite')?holeId():'__';
   cur=0;
-  var sd=req(pick('spvd'),'SPV Drilling'),dr=req(pick('driller'),'Driller'),as=req(pick('asst'),'Assistant driller'),geo=req(pick('geologist'),'Geologist');
+  var sd=req(pick('spvd'),'SPV Drilling'),dr=req(pick('driller'),'Driller'),as=NC?pick('asst'):req(pick('asst'),'Assistant driller'),geo=NC?pick('geologist'):req(pick('geologist'),'Geologist');
 
   var L=[];
   if(demo)L.push('_(SAMPLE – not a real report)_');
-  L.push('*PRE-SHIFT CHECK – '+rig+'*');
+  L.push('*PRE-SHIFT CHECK – '+rig+'*'+(NC?' — NO DRILLING ('+seg.act+')':''));
   L.push('Date: '+tgl+' | Shift: '+shift+' | Sent: '+fmtT(now));
   L.push('Block: '+blok);
   L.push('Weather: '+(seg.wx||'__')+' (actual)'+(fc?' | Forecast '+fc.label+', rain '+fc.pmax+'%, '+fc.psum+' mm, wind '+fc.wmax+' km/h':''));
@@ -860,10 +890,12 @@ function build(){
   L.push('Hole type: '+jenis+' | Size: '+uk);
   L.push('SPV Drilling: '+sd);
   L.push('Driller: '+dr);
-  L.push('Asst. Driller: '+as);
-  L.push('Geologist: '+geo);
+  L.push('Asst. Driller: '+(as||'-'));
+  L.push('Geologist: '+(geo||'-'));
+  if(NC){L.push('Activity: '+seg.act+(v('moveTo')?' | Next drillsite: '+v('moveTo').toUpperCase():''));if(v('actNote'))L.push('Note: '+v('actNote'));}
   L.push('');
 
+  if(!NC){   // bagian A–C hanya untuk shift coring
   // A
   cur=1;
   L.push('*A. HOLE CONDITION*');
@@ -936,6 +968,7 @@ function build(){
   if(!v('tVisMin')&&!v('tVisMax')&&!isNaN(vs))warn('No viscosity recommendation for '+(v('ukuran')||'this size')+(v('formasi')?'':' / formation not selected'));
   L.push(mk(ok===null?'none':ok?'ok':'warn')+' Viscosity: '+fn(vs)+' s/qt'+rng()+' 📷1');
   L.push('');
+  }
 
   // photos
   cur=4;
@@ -960,27 +993,35 @@ function build(){
 
   var hard=iss.filter(function(i){return i.c!=='warn';}),warns=iss.filter(function(i){return i.c==='warn';}),status;
   // pengecualian hanya untuk item ❌ (bukan field kosong / foto belum ada)
-  var canOv=hard.length>0&&hard.every(function(i){return i.c==='fail'&&!i.noOv;});   // cuaca ⛔ tidak bisa dikecualikan
+  var canOv=!NC&&hard.length>0&&hard.every(function(i){return i.c==='fail'&&!i.noOv;});   // cuaca ⛔ tidak bisa dikecualikan
   var noOv=hard.some(function(i){return i.noOv;});
   var ovReady=canOv&&seg.ov&&v('ovReason').length>=5;
   var ovAppr=!!(appr&&appr.ov);
-  if(hard.length){
+  if(NC){
+    status=hard.length?'bad':warns.length?'warn':'ok';
+    L.push('*Status: '+AC.i+' NO DRILLING – '+AC.t+'*'+(hard.length?' (not complete)':''));
+    if(hard.length){L.push('To complete:');hard.forEach(function(i){L.push('- '+i.t);});}
+    if(warns.length){L.push('Notes:');warns.forEach(function(i){L.push('- '+i.t);});}
+    if(v('catatan'))L.push('Action: '+v('catatan'));
+    L.push('No drilling under this report — the next drilling shift needs the full pre-shift check.');
+  }else if(hard.length){
     status='bad';
-    L.push('*Status: ❌ NOT READY FOR CORING*');
+    L.push('*Status: ❌ NOT READY FOR DRILLING*');
     L.push('Reasons:');hard.forEach(function(i){L.push('- '+i.t);});
     if(warns.length){L.push('Notes:');warns.forEach(function(i){L.push('- '+i.t);});}
     L.push('Action: '+(v('catatan')||'__'));
   }else{
     status=warns.length?'warn':'ok';
-    L.push('*Status: ✅ READY FOR CORING*');
+    L.push('*Status: ✅ READY FOR DRILLING*');
     if(warns.length){L.push('Notes:');warns.forEach(function(i){L.push('- '+i.t);});}
     if(v('catatan'))L.push('Action: '+v('catatan'));
   }
   L.push('');
-  L.push('*D. APPROVAL START DRILLING*');
+  L.push(NC?'*D. CONTRACTOR SIGN-OFF*':'*D. APPROVAL START DRILLING*');
   if(apprC){var ct=new Date(apprC.time);L.push('✍️ Checked by contractor: '+apprC.name+' ('+apprC.role+') — '+fmtD(ct)+' '+fmtT(ct));}
   else L.push('⬜ Contractor checklist not confirmed');
-  if(appr){var at=new Date(appr.time);
+  if(NC){}
+  else if(appr){var at=new Date(appr.time);
     L.push('✍️ Rig Geologist: '+appr.name);
     L.push('Signed: '+fmtD(at)+' '+fmtT(at));
     if(appr.ov){L.push('🟠 Approved WITH EXCEPTION for:');appr.ov.items.forEach(function(t){L.push('- '+t);});L.push('Reason: '+appr.ov.reason);}
@@ -1024,6 +1065,27 @@ function build(){
   holds.filter(function(h){return h.res;}).forEach(function(h){
     C.push('⏸️ Hold '+fmtT(new Date(h.time))+'–'+fmtT(new Date(h.res.time))+' · '+h.cat+': '+h.det);});
   if(v('catatan'))C.push('📝 '+v('catatan'));
+  if(NC){
+    var N=[];
+    if(demo)N.push('🧪 *SAMPLE – NOT A REAL REPORT*');
+    N.push(AC.i+' *NO DRILLING – '+AC.t+'*');
+    N.push(hard.length?hard.length+' item(s) to complete'+(apprC?'':' · not signed'):apprC?'No drilling this shift':'⏳ Awaiting Driller / SPV Drilling signature');
+    if(apprC)N.push('✍️ Checked: '+apprC.name+' ('+apprC.role+') '+fmtT(new Date(apprC.time)));
+    N.push('');
+    N.push('*'+rig+' · '+site+'*'+(blok!=='__'?' · '+blok:''));
+    N.push(tgl+' · '+shift+(seg.wx?' · '+WXE[seg.wx]+' '+seg.wx:''));
+    if(seg.act==='Rig move / Prep')N.push('➡️ Next drillsite: '+(v('moveTo')?v('moveTo').toUpperCase():'not set'));
+    if(v('actNote'))N.push('📝 '+v('actNote'));
+    if(hardT.length){N.push('');N.push('❌ *To complete*');N=N.concat(list(hardT));}
+    if(warns.length){N.push('');N.push('⚠️ *Needs attention*');N=N.concat(list(warns.map(function(i){return i.t;})));}
+    N.push('');
+    N.push('📷 Photo '+have.length+'/'+act.length+' · Next drilling shift needs full pre-shift check');
+    N.push('👷 SPV '+shortName(sd)+' · Drl '+shortName(dr)+(as?' · Asst '+shortName(as):'')+(geo?' · Geo '+shortName(geo):''));
+    if(gOk.length)N.push('📍 maps.google.com/?q='+g0.lat.toFixed(5)+','+g0.lon.toFixed(5));
+    holds.filter(function(h){return h.res;}).forEach(function(h){N.push('⏸️ Hold '+fmtT(new Date(h.time))+'–'+fmtT(new Date(h.res.time))+' · '+h.cat+': '+h.det);});
+    if(v('catatan'))N.push('📝 '+v('catatan'));
+    C=N;
+  }
   // ---------- HOLD aktif: laporan WhatsApp khusus (checklist tidak wajib lengkap) ----------
   if(H){
     var D=[],ht=new Date(H.time),hg=photos.H&&photos.H.gps&&!photos.H.gps.pending&&!photos.H.gps.err?photos.H.gps:(gOk.length?g0:null);
@@ -1042,7 +1104,7 @@ function build(){
     if(v('catatan'))D.push('📝 '+v('catatan'));
     C=D;
   }
-  return {text:C.join('\n'),detail:L.join('\n'),iss:iss,status:status,hard:hard.length,now:now,canOv:canOv,ovReady:ovReady,noOv:noOv,hold:H,
+  return {text:C.join('\n'),detail:L.join('\n'),iss:iss,status:status,hard:hard.length,now:now,canOv:canOv,ovReady:ovReady,noOv:noOv,hold:H,nc:NC,
     fails:hard.filter(function(i){return i.c==='fail';}).map(function(i){return i.t;}),warns:warns.length};
 }
 
@@ -1067,6 +1129,7 @@ function render(){
   var pill=$('pill');
   if(demo){pill.className='pill warnc';pill.textContent='Sample';}
   else if(r.hold){pill.className='pill hold';pill.textContent='On hold';}
+  else if(r.nc){pill.className='pill '+(r.status==='bad'?'bad':'nc');pill.textContent=r.status==='bad'?'Not complete · '+r.hard:apprC?'No drilling · signed':'No drilling · awaiting sign';}
   else if(r.status==='bad'&&appr&&appr.ov){pill.className='pill orange';pill.textContent='Approved · exception';}
   else if(r.status==='bad'){pill.className='pill bad';pill.textContent='Not ready · '+r.hard;}
   else if(appr&&r.warns){pill.className='pill warnc';pill.textContent='Approved · notes';}
@@ -1080,6 +1143,7 @@ function render(){
 }
 
 // ---------- block & drillsite (ketik 2 huruf -> saran) ----------
+(function(){$('dsAll').innerHTML=DS.sites.filter(function(x){return x[2]!=='Completed'&&x[2]!=='Cancel';}).map(function(x){return '<option value="'+x[0]+'">'+DS.blocks[x[1]]+'</option>';}).join('');})();
 (function(){var sel=$('block');DS.blocks.forEach(function(b){var o=document.createElement('option');o.textContent=b;sel.appendChild(o);});})();
 function norm(x){return String(x||'').toUpperCase().replace(/[\s_\-]/g,'');}
 function siteOf(name){var n=norm(name);for(var i=0;i<DS.sites.length;i++)if(norm(DS.sites[i][0])===n)return DS.sites[i];return null;}
@@ -1089,17 +1153,18 @@ function siteMatches(q){
     return DS.sites.filter(function(x){return b<0||x[1]===b;}).slice().sort(function(a,c){return a[1]-c[1]||(a[0]<c[0]?-1:a[0]>c[0]?1:0);});
   }
   var pre=[],inc=[];
-  DS.sites.forEach(function(x){if(b>=0&&x[1]!==b)return;var k=norm(x[0]);if(k.indexOf(n)===0)pre.push(x);else if(k.indexOf(n)>0)inc.push(x);});
-  var by=function(a,c){return a[0]<c[0]?-1:a[0]>c[0]?1:0;};
-  return pre.sort(by).concat(inc.sort(by));
+  // ketik >=2 huruf: cari di SEMUA block; block terpilih tampil dulu (supaya salah pilih block tidak bikin drillsite 'hilang')
+  DS.sites.forEach(function(x){var k=norm(x[0]);if(k.indexOf(n)===0)pre.push(x);else if(k.indexOf(n)>0)inc.push(x);});
+  var by=function(a,c){var ia=a[1]===b?0:1,ic=c[1]===b?0:1;return ia-ic||a[1]-c[1]||(a[0]<c[0]?-1:a[0]>c[0]?1:0);};
+  return pre.concat(inc).sort(by);
 }
 var dsHl=-1;
 function dsShow(force){
-  var box=$('dsList'),q=$('drillsite').value,full=norm(q).length<2||siteOf(q),m=siteMatches(full?'':q);dsHl=-1;
+  var box=$('dsList'),q=$('drillsite').value,sx=siteOf(q),bi=DS.blocks.indexOf(v('block')),full=norm(q).length<2||(sx&&(bi<0||sx[1]===bi)),m=siteMatches(full?'':q);dsHl=-1;
   if(full&&!force&&!box.classList.contains('show')&&document.activeElement!==$('drillsite')){return;}
   var html='',lastB=-1,LIM=full?400:60;
   m.slice(0,LIM).forEach(function(x){
-    if(!v('block')&&x[1]!==lastB){html+='<div class="grp">'+DS.blocks[x[1]]+'</div>';lastB=x[1];}
+    if((!v('block')||!full)&&x[1]!==lastB){html+='<div class="grp">'+DS.blocks[x[1]]+'</div>';lastB=x[1];}
     html+='<button type="button" role="option" data-s="'+x[0]+'"'+(x[0]===v('drillsite')?' class="hl"':'')+'>'+x[0]+'<small class="'+x[2]+'">'+(x[2]||'-')+'</small></button>';
   });
   if(m.length>LIM)html+='<div class="none">+'+(m.length-LIM)+' more — keep typing to narrow</div>';
@@ -1111,7 +1176,7 @@ function dsHide(){$('dsList').classList.remove('show');$('dsBtn').classList.remo
 function dsPick(name){
   var x=siteOf(name);if(!x)return;
   $('drillsite').value=x[0];
-  if(!v('block'))$('block').value=DS.blocks[x[1]];
+  $('block').value=DS.blocks[x[1]];   // block selalu mengikuti daftar drillsite
   dsHide();save();render();
 }
 $('drillsite').addEventListener('input',function(){dsShow(true);});
@@ -1130,7 +1195,7 @@ $('dsList').addEventListener('mousedown',function(e){e.preventDefault();});  // 
 $('dsList').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-s]');if(b)dsPick(b.getAttribute('data-s'));});
 $('drillsite').addEventListener('blur',function(){
   setTimeout(dsHide,150);
-  var x=siteOf($('drillsite').value);if(x&&$('drillsite').value!==x[0]){$('drillsite').value=x[0];save();render();}
+  var x=siteOf($('drillsite').value);if(x&&($('drillsite').value!==x[0]||v('block')!==DS.blocks[x[1]])){$('drillsite').value=x[0];$('block').value=DS.blocks[x[1]];save();render();}
 });
 $('block').addEventListener('change',function(){
   var x=siteOf(v('drillsite'));if(x&&v('block')&&DS.blocks[x[1]]!==v('block')){$('drillsite').value='';toast('Drillsite cleared — not in block '+v('block'));}
@@ -1153,7 +1218,7 @@ function dsCheck(){ // {ok, txt, st}
   var name=v('drillsite'),b=v('block');if(!name)return null;
   var x=siteOf(name);
   if(!x)return {bad:'Drillsite '+name+' is not in the Active Site list'};
-  if(b&&DS.blocks[x[1]]!==b)return {bad:'Drillsite '+x[0]+' is not in block '+b+' (listed under '+DS.blocks[x[1]]+')'};
+  if(b&&DS.blocks[x[1]]!==b)return {warn:'Block mismatch: '+x[0]+' is listed under '+DS.blocks[x[1]],x:x};
   if(x[2]==='Completed'||x[2]==='Cancel')return {warn:'Drillsite '+x[0]+' is listed as '+x[2],x:x};
   return {x:x};
 }
@@ -1182,7 +1247,7 @@ function paintSteps(r){
     var hard=r.iss.filter(function(i){return i.s===k&&i.c!=='warn';}),wr=r.iss.filter(function(i){return i.s===k&&i.c==='warn';});
     var st='';
     if(k<5){st=hard.length?(visited[k]&&k!==step?'err':''):(wr.length?'wrn':'done');}
-    else if(k===5)st=appr?'done':'';
+    else if(k===5)st=(appr||(r.nc&&apprC))?'done':'';
     c.className='chip'+(k===step?' act':'')+(st?' '+st:'');
     c.querySelector('i').textContent=st==='done'?'✓':st==='err'?'!':String(k+1);
     if(k<5){
@@ -1195,7 +1260,7 @@ function paintSteps(r){
   $('bBack').disabled=step===0;
   $('bNext').textContent=step===STEPS.length-1?'Share':step===STEPS.length-2?'Review':'Next';
   var sub=[v('rig'),v('drillsite'),seg.shift?('Shift '+seg.shift):''].filter(Boolean).join(' · ');
-  $('sub').textContent=sub||'Coring · fill before the first run';
+  $('sub').textContent=sub||'Drilling · fill before the first run';
 }
 $('bBack').addEventListener('click',function(){go(step-1);});
 ['copy','cut','contextmenu'].forEach(function(t){$('out').addEventListener(t,function(e){if(demo){e.preventDefault();toast(DEMO_MSG);}});});
@@ -1203,7 +1268,7 @@ $('bNext').addEventListener('click',function(){
   if(step===STEPS.length-1){$('bShare').click();return;}
   if(step===5&&!demo){                    // sudah TTD tapi belum tekan tombol -> konfirmasi/setujui otomatis
     if(!apprC&&cInk&&!confirmC())return;  // gagal: tetap di halaman ini
-    if(apprC&&!appr&&ink&&!approve())return;
+    if(apprC&&!appr&&ink&&!nonCoring()&&!approve())return;
   }
   go(step+1);
 });
@@ -1213,7 +1278,7 @@ function save(){
   if(demo)return;
   var d={seg:seg};FIELDS.forEach(function(f){d[f]=v(f);});LS.set('psc3_draft',d);
 }
-var MIG={'Perlu Penggantian Segera':'Replace Soon','Perlu Perbaikan':'Needs Repair','Perlu Diganti':'Needs Replacement','Rusak':'Damaged','Clay / Seam Batubara':'Clay / Coal Seam','Stratigrafi':'Stratigraphic','Lainnya':'Other','Ya':'Yes','Tidak':'No','Setujui dengan pengecualian':'Approve with exception'}; // draft lama (versi Bahasa Indonesia)
+var MIG={'Coring':'Drilling','Perlu Penggantian Segera':'Replace Soon','Perlu Perbaikan':'Needs Repair','Perlu Diganti':'Needs Replacement','Rusak':'Damaged','Clay / Seam Batubara':'Clay / Coal Seam','Stratigrafi':'Stratigraphic','Lainnya':'Other','Ya':'Yes','Tidak':'No','Setujui dengan pengecualian':'Approve with exception'}; // draft lama (versi Bahasa Indonesia)
 function load(){
   var d=LS.get('psc3_draft',null);
   if(d){Object.keys(d).forEach(function(f){if(typeof d[f]==='string'&&MIG[d[f]])d[f]=MIG[d[f]];});
@@ -1228,6 +1293,7 @@ function load(){
   if(v('formasi')==='Broken/Brittle')$('formasi').value='Broken/Brittle/Sandy';
   applyTargets();
   if(!seg.cRole)seg.cRole='Driller';
+  if(!seg.act)seg.act='Drilling';
   appr=LS.get('psc4_appr',null);apprC=LS.get('psc6_apprC',null);
   holds=LS.get('psc7_holds',[])||[];if(!seg.hRole)seg.hRole='Rig Geologist';
   var hd=LS.get('psc7_hdraft',{})||{};
@@ -1300,7 +1366,7 @@ function paintAppr(r){
   }else{
     sigC.style.display='block';cimg.style.display='none';
     var hasMiss=r.iss.some(function(i){return i.c==='miss';});
-    ci.className='appr wait';ci.textContent=hasMiss?'Some fields/photos are still empty — complete them before signing.':'Contractor signs to confirm equipment, mud & P2H checks were done.';
+    ci.className='appr wait';ci.textContent=hasMiss?'Some fields/photos are still empty — complete them before signing.':r.nc?'Driller / SPV Drilling signs this no-drilling shift report. No Rig Geologist needed.':'Contractor signs to confirm equipment, mud & P2H checks were done.';
     $('bConfirm').disabled=hasMiss;
   }
   $('cStep').className='stepn'+(apprC?' ok':'');$('cStep').textContent=apprC?'✓':'1';
@@ -1329,6 +1395,7 @@ function paintAppr(r){
 $('bSigClr').addEventListener('click',function(){clearSig();if(appr){appr=null;saveAppr();}render();});
 function approve(){
   var r=build();
+  if(r.nc){toast('No-drilling shift — no Rig Geologist approval needed');return false;}
   if(r.hold){toast('On hold — lift the hold first (Safety Officer & PJO)');return false;}
   if(r.noOv){toast('Thunderstorm — drilling may not start. Declare a Hold instead');return false;}
   if(r.status==='bad'&&!r.canOv){toast('Some fields/photos are still empty — cannot approve yet');return false;}
@@ -1478,13 +1545,46 @@ function sigCard(r){
       if(demo)wm(x,W,H);
       return new Promise(function(res){c.toBlob(res,'image/jpeg',0.9);});
     }
+    if(r.nc){   // ---------- kartu NO DRILLING (rig move / standby) ----------
+      var AC=ACT[seg.act],blue='#1f4e85';
+      rr(P,HH+46,W-2*P,98,12);x.fillStyle=r.status==='bad'?'#fbeceb':'#e8eef5';x.fill();
+      x.fillStyle=r.status==='bad'?'#c4372c':blue;x.fillRect(P,HH+46,12,98);
+      var bt=demo?'SAMPLE – NO DRILLING':'NO DRILLING – '+AC.t;x.font='bold 44px Arial';var bf=44;while(bf>30&&x.measureText(bt).width>W-2*P-60){bf-=2;x.font='bold '+bf+'px Arial';}
+      x.fillText(bt,P+32,HH+111);
+      var ng=(function(){var g=photos['2']&&photos['2'].gps;return g&&!g.pending&&!g.err?g:null;})(),nf=wxShift();
+      var nrows=[['Activity',seg.act],['Drillsite (now)',v('drillsite')||'-']];
+      if(seg.act==='Rig move / Prep')nrows.push(['Next drillsite',v('moveTo')?v('moveTo').toUpperCase():'not set']);
+      nrows.push(['Note',v('actNote')||'-'],['Weather',(seg.wx||'-')+(nf?' · fcst rain '+nf.pmax+'%':'')],
+        ['Rig photo',activePh().filter(function(n){return photos[n];}).length+'/1'],['GPS location',ng?ng.lat.toFixed(5)+', '+ng.lon.toFixed(5):'-'],
+        ['SPV Drilling',pick('spvd')||'-'],['Driller',pick('driller')||'-']);
+      var ny=HH+200;
+      nrows.forEach(function(rw){x.fillStyle=mut;x.font='30px Arial';x.fillText(rw[0],P,ny);
+        var fz=32;x.font='bold 32px Arial';while(fz>20&&x.measureText(rw[1]).width>W-2*P-330){fz-=2;x.font='bold '+fz+'px Arial';}
+        var tx=rw[1];while(x.measureText(tx).width>W-2*P-330&&tx.length>4)tx=tx.slice(0,-2);if(tx!==rw[1])tx=tx.slice(0,-1)+'…';
+        x.fillStyle=ink;x.fillText(tx,P+330,ny);
+        x.strokeStyle='rgba(120,135,150,.28)';x.lineWidth=2;x.beginPath();x.moveTo(P,ny+18);x.lineTo(W-P,ny+18);x.stroke();ny+=51;});
+      if(r.status==='bad'){x.fillStyle='#c4372c';x.font='bold 26px Arial';x.fillText('Not complete: '+r.hard+' item(s) — see report text',P,ny+8);ny+=40;}
+      var nby=ny+40,ngap=24,nbw=(W-2*P-ngap)/2,nbh=Math.max(120,Math.min(200,H-nby-150));
+      x.fillStyle=mut;x.font='bold 22px Arial';x.fillText('CHECKED BY CONTRACTOR',P,nby);x.fillText('DRILLING',P+nbw+ngap,nby);
+      [P,P+nbw+ngap].forEach(function(bx){x.fillStyle='rgba(255,255,255,.75)';x.fillRect(bx,nby+14,nbw,nbh);
+        x.strokeStyle='#9fb6d1';x.lineWidth=2;x.setLineDash([10,8]);x.strokeRect(bx,nby+14,nbw,nbh);x.setLineDash([]);});
+      if(imgC){var sw3=nbw-30,sh3=sw3*imgC.naturalHeight/imgC.naturalWidth;if(sh3>nbh-20){sh3=nbh-20;sw3=sh3*imgC.naturalWidth/imgC.naturalHeight;}x.drawImage(imgC,P+(nbw-sw3)/2,nby+14+(nbh-sh3)/2,sw3,sh3);}
+      else{x.fillStyle='#9aa3ad';x.font='italic 28px Arial';x.textAlign='center';x.fillText('Not signed yet',P+nbw/2,nby+14+nbh/2+10);x.textAlign='left';}
+      x.textAlign='center';x.fillStyle=blue;x.font='bold 30px Arial';x.fillText('NONE THIS SHIFT',P+nbw+ngap+nbw/2,nby+14+nbh/2-6);
+      x.fillStyle=mut;x.font='21px Arial';x.fillText('Next drilling shift needs',P+nbw+ngap+nbw/2,nby+14+nbh/2+26);x.fillText('full pre-shift check',P+nbw+ngap+nbw/2,nby+14+nbh/2+52);x.textAlign='left';
+      var cn=apprC?apprC.name:(cWho()||'—'),fs4=30;x.fillStyle=ink;x.font='bold 30px Arial';while(fs4>20&&x.measureText(cn).width>nbw){fs4-=2;x.font='bold '+fs4+'px Arial';}
+      x.fillText(cn,P,nby+nbh+60);
+      x.fillStyle=mut;x.font='24px Arial';x.fillText(apprC?(apprC.role+'  ·  '+fmtD(new Date(apprC.time))+' '+fmtT(new Date(apprC.time))):((seg.cRole||'Driller')+'  ·  not signed'),P,nby+nbh+96);
+      if(demo)wm(x,W,H);
+      return new Promise(function(res){c.toBlob(res,'image/jpeg',0.9);});
+    }
     // status banner
     var warns=r.iss.filter(function(i){return i.c==='warn';});
     var ban=demo?['#fbeceb','#c4372c','SAMPLE – NOT A REAL APPROVAL']
       :signed&&appr.ov?['#fff1e6','#c2410c','APPROVED WITH EXCEPTION']
       :signed&&warns.length?['#fff4e0','#a86a00','MAY START WITH NOTES']
       :signed?['#e9f6ee',ok,'✓ START DRILLING APPROVED']
-      :r.status==='bad'?['#fbeceb','#c4372c','✗ NOT READY FOR CORING ('+r.hard+')']
+      :r.status==='bad'?['#fbeceb','#c4372c','✗ NOT READY FOR DRILLING ('+r.hard+')']
       :['#f1f3f5','#5b6573',apprC?'AWAITING GEOLOGIST APPROVAL':'AWAITING SIGNATURES'];
     rr(P,HH+46,W-2*P,98,12);x.fillStyle=ban[0];x.fill();
     x.fillStyle=ban[1];x.font='bold 44px Arial';x.fillText(ban[2],P+28,HH+111);
@@ -1580,7 +1680,7 @@ $('bDemo').addEventListener('click',function(){
   demo=true;appr=null;apprC=null;holds=[];clearSig();clearSigC();
   FIELDS.forEach(function(f){if($(f))$(f).value=DEMO[f]||'';});
   $('tgl').value=today();
-  seg={shift:'Day',kondisi:'Waterloss',p2h:'Yes',cRole:'Driller',wx:'Rain'};
+  seg={shift:'Day',kondisi:'Waterloss',p2h:'Yes',cRole:'Driller',wx:'Rain',act:'Drilling'};
   applyTargets();clearPhotos();
   var base=Date.now();
   Promise.all(activePh().map(function(n){return demoPhoto(n).then(function(b){
@@ -1682,7 +1782,7 @@ function prepare(){
       .catch(function(){notes.push(n);var f=photos[n].file;return new File([f],fileBase()+'_F'+n+'_orig.'+((f.type.split('/')[1]||'jpg').replace('jpeg','jpg')),{type:f.type||'image/jpeg'});});
   });
   // kartu approval + TTD di urutan pertama: di WhatsApp teks jadi caption gambar pertama
-  jobs.unshift(sigCard(r).then(function(b){return new File([b],fileBase()+(r.hold?'_0_HOLD.jpg':appr&&appr.sig?'_0_APPROVAL.jpg':'_0_STATUS.jpg'),{type:'image/jpeg'});}).catch(function(){notes.push('status card');return null;}));
+  jobs.unshift(sigCard(r).then(function(b){return new File([b],fileBase()+(r.hold?'_0_HOLD.jpg':r.nc?'_0_NO_DRILLING.jpg':appr&&appr.sig?'_0_APPROVAL.jpg':'_0_STATUS.jpg'),{type:'image/jpeg'});}).catch(function(){notes.push('status card');return null;}));
   SC.busyKey=key;
   SC.busy=Promise.all(jobs).then(function(files){
     SC={key:key,files:files.filter(Boolean),notes:notes,busy:null};paintShareBtn();return SC;
@@ -1780,7 +1880,7 @@ function newShift(){
   FIELDS.forEach(function(f){if((wasDemo||KEEP.indexOf(f)<0)&&$(f))$(f).value='';});
   applyTargets();
   $('tgl').value=today();
-  seg={shift:seg.shift==='Day'?'Night':'Day',cRole:'Driller',hRole:'Rig Geologist'};
+  seg={shift:seg.shift==='Day'?'Night':'Day',cRole:'Driller',hRole:'Rig Geologist',act:'Drilling'};
   holds=[];LS.set('psc7_holds',[]);H_FIELDS.forEach(function(f){$(f).value='';});hSave();$('holdBox').open=false;
   appr=null;clearSig();LS.set('psc4_appr',null);apprC=null;clearSigC();LS.set('psc6_apprC',null);
   clearPhotos();save();render();visited={0:1};go(0);toast('Form ready for '+seg.shift+' shift');
